@@ -13,21 +13,48 @@ provider "azurerm" {
   features {
 
   }
+  subscription_id = "51636fbf-de41-4177-9353-62ef12f8bb58"
 }
 
+######################      Reading a secret from HasiCorp Vault      ######################
+/*
 provider "vault" {
   address = "http://127.0.0.1:8200"
   token   = var.vault_token
 }
 
-data "vault_generic_secret" "database" {
-  path = " secret/myappDatabase"
+data "vault_kv_secret_v2" "database" {
+  mount = "secret"
+  name  = "myappDatabase"
 }
 
 output "dbusername" {
-  value = data.vault_generic_secret.database.data["username"]
+  value     = data.vault_kv_secret_v2.database.data["username"]
+  sensitive = true
+}*/
+
+##############################################################################################
+
+
+
+######################      Reading a secret from Azure Key Vault      ######################
+
+data "azurerm_key_vault" "kv" {
+  name                = "kv-narendera22"
+  resource_group_name = "rg-vms"
 }
 
+data "azurerm_key_vault_secret" "appname" {
+  name         = "appname"
+  key_vault_id = data.azurerm_key_vault.kv.id
+}
+
+output "appname" {
+  value = data.azurerm_key_vault_secret.appname.value
+  sensitive = true
+}
+
+##############################################################################################
 
 #Create a RG with module
 module "resource-group" {
